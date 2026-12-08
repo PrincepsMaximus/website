@@ -184,3 +184,39 @@ document.querySelectorAll("button[aria-controls][aria-expanded]").forEach((butto
     "[data-past-talk]:not(.hidden)",
   );
 })();
+
+// ---------------------------------------------------------------------------
+// Withheld names: keep scrambling the placeholder characters
+// ---------------------------------------------------------------------------
+(() => {
+  const names = document.querySelectorAll("[data-scramble]");
+  if (!names.length) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#$%&*+=<>?@";
+  const randomChar = () => charset[Math.floor(Math.random() * charset.length)];
+
+  const scrambleWords = () => {
+    names.forEach((name) => {
+      name.querySelectorAll(".scramble-word").forEach((word) => {
+        word.textContent = word.textContent.replace(/./g, randomChar);
+      });
+    });
+  };
+
+  // Rest most of the time: every 30 s, scramble for about a second
+  const BURST_EVERY = 30000;
+  const BURST_FRAMES = 12;
+  const FRAME_MS = 80;
+
+  const burst = () => {
+    if (document.hidden) return;
+    let frame = 0;
+    const timer = setInterval(() => {
+      scrambleWords();
+      if (++frame >= BURST_FRAMES) clearInterval(timer);
+    }, FRAME_MS);
+  };
+
+  setInterval(burst, BURST_EVERY);
+})();
